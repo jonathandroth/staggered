@@ -18,7 +18,11 @@ Eigen::MatrixXd solve_least_squares_svd(
     Eigen::MatrixXd A,
     Eigen::MatrixXd B
 ) {
+#if EIGEN_VERSION_AT_LEAST(5, 0, 0)
+  Eigen::MatrixXd x = A.bdcSvd<Eigen::ComputeThinU | Eigen::ComputeThinV>().solve(B);
+#else
   Eigen::MatrixXd x = A.bdcSvd(Eigen::ComputeThinU | Eigen::ComputeThinV).solve(B);
+#endif
   return(x);
 }
 
