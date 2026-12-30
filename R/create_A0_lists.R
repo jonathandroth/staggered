@@ -48,6 +48,10 @@ create_A0_list_for_event_study <- function(eventTime,
 
   maxG <- base::max(g_list)
   eligible_cohort_index <- base::which( ( pmax(g_list + eventTime, g_list) < maxG ) & ( pmax(g_list + eventTime, g_list) <= base::max(t_list) ) )
+  # Use the same cohorts as the event-study coefficient: those observed at g+eventTime.
+  # If there are none, keep all of them, so that balance_checks() still works.
+  observed <- (g_list[eligible_cohort_index] + eventTime) %in% t_list
+  if(base::any(observed)) eligible_cohort_index <- eligible_cohort_index[observed]
   N_g_list <- N_g_DT$N_g
 
   if(base::length(eligible_cohort_index) == 0){
@@ -75,11 +79,11 @@ create_A0_list_for_event_study <- function(eventTime,
 
   # Fix for issue #22: ensure result is always a matrix when there are valid cohorts
   if (base::length(gindices) > 0) {
-    sapply_result <- base::sapply(eligible_cohort_index, create_A0_tg_helper)
+    sapply_result <- base::sapply(gindices, create_A0_tg_helper)
     if (!is.matrix(sapply_result)) {
       sapply_result <- base::matrix(sapply_result, ncol = 1)
     }
-    A_0[,tindices] <- sapply_result[, gindices, drop = FALSE]
+    A_0[,tindices] <- sapply_result
   }
 
   return(A_0)
