@@ -532,7 +532,7 @@ create_Atheta_list_for_event_study <- function(eventTime,
   # Create A_thetas for an ``event-study'' coefficient at lag eventTime
   # This is the average treatment effects for units eventTime periods after first being treated
   # The average is taken over all cohorts g such that there is some untreated cohort at g+eventTime
-  # Cohorts are weighted by the cohort size (N_g)
+  # and period g+eventTime is in the data. Cohorts are weighted by the cohort size (N_g)
 
   maxG <- base::max(g_list)
   eligible_cohort_index <- base::which( ( pmax(g_list + eventTime, g_list) < maxG ) & ( pmax(g_list + eventTime, g_list) <= base::max(t_list) ) )
@@ -543,7 +543,6 @@ create_Atheta_list_for_event_study <- function(eventTime,
   }
 
   A_theta <- matrix(0, base::length(g_list), base::length(t_list))
-  N_eligible <- base::sum(N_g_list[eligible_cohort_index])
 
   # length-G vector with weights for t, g, scaled by N_g/sum N_g
   create_Atheta_tg_helper <- function(gIndex) {
@@ -574,6 +573,9 @@ create_Atheta_list_for_event_study <- function(eventTime,
       "Suggestion: Try using a different eventTime range that falls within your data's time periods."
     ))
   }
+
+  # The weights sum to one over the cohorts that are observed at g+eventTime
+  N_eligible <- base::sum(N_g_list[gindices])
 
   # Fix for issue #22: sapply may return a vector instead of matrix
   # when there's only one valid cohort. We need to ensure it's always a matrix for 2D indexing.
